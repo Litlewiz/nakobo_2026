@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7a0f12">
+  <title>TECH SIG STUDIO — Affiche personnalisée</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="TECH SIG STUDIO">
+      <span class="brand-mark">TS</span>
+      <span><strong>TECH SIG STUDIO</strong><small>Créez · Personnalisez · Partagez</small></span>
+    </a>
+    <span class="privacy"><i></i> Vos photos restent privées</span>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <p class="eyebrow" id="eyebrow"></p>
+      <img id="heroLogo" class="hero-logo" alt="">
+      <h1 id="headline"></h1>
+      <p id="introText"></p>
+    </section>
+
+    <section class="editor">
+      <aside class="panel tools">
+        <div class="section-title"><span>01</span><div><h2>Importer votre photo</h2><p>Choisissez une photo nette, de préférence un portrait.</p></div></div>
+        <label class="upload" for="photoInput">
+          <span class="upload-symbol">＋</span>
+          <strong>Sélectionner une photo</strong>
+          <small>JPG, PNG ou WEBP · 15 Mo maximum</small>
+          <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp">
+        </label>
+        <p id="fileName" class="file-name">Aucune photo sélectionnée</p>
+
+        <div class="section-title next"><span>02</span><div><h2>Ajuster le portrait</h2><p>Faites glisser la photo dans le cercle.</p></div></div>
+        <div class="range-title"><label for="zoom">Zoom</label><output id="zoomValue">100 %</output></div>
+        <input id="zoom" class="range" type="range" min="100" max="300" value="100" step="1">
+        <div class="range-labels"><span>Dézoomer</span><span>Zoomer</span></div>
+        <div class="actions">
+          <button class="btn secondary" id="centerBtn" type="button">Recentrer</button>
+          <button class="btn secondary" id="resetBtn" type="button">Réinitialiser</button>
+        </div>
+
+        <div class="section-title next"><span>03</span><div><h2>Ajouter votre nom</h2><p id="nameSub"></p></div></div>
+        <label class="field-label" for="fullName">Nom et prénom</label>
+        <input id="fullName" class="text-input" type="text" maxlength="38" placeholder="Ex. : Aïcha OUÉDRAOGO">
+        <p class="hint">Votre nom apparaîtra dans un petit bandeau au bas du portrait.</p>
+
+        <div class="section-title next"><span>04</span><div><h2>Télécharger</h2><p>Affiche complète en haute résolution.</p></div></div>
+        <div class="formats">
+          <label><input type="radio" name="format" value="png" checked><span>PNG <small>Qualité optimale</small></span></label>
+          <label><input type="radio" name="format" value="jpeg"><span>JPG <small>Fichier plus léger</small></span></label>
+        </div>
+        <button id="downloadBtn" class="btn primary" type="button" disabled><span>↓</span> Télécharger mon affiche</button>
+        <p class="privacy-note">🔒 Traitement directement dans votre navigateur : aucune photo n'est envoyée ni stockée sur un serveur.</p>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </aside>
+
+      <section class="preview panel">
+        <div class="preview-heading">
+          <div><h2>Aperçu de votre affiche</h2><p>Le modèle original est conservé.</p></div>
+          <span class="live">APERÇU EN DIRECT</span>
+        </div>
+        <div class="canvas-shell" id="canvasShell">
+          <canvas id="posterCanvas" width="1024" height="1536" aria-label="Aperçu de l'affiche personnalisée"></canvas>
+          <div id="emptyState" class="empty-state">
+            <div class="empty-icon">＋</div>
+            <strong>Votre portrait apparaîtra ici</strong>
+            <span>Importez une photo pour commencer</span>
+          </div>
+        </div>
+        <p class="tip">↔ Déplacez votre photo dans le cercle · Ajustez le zoom avec le curseur</p>
+      </section>
+    </section>
+
+    <footer><span>© <span id="year"></span> TECH SIG STUDIO</span><span id="footerRight"></span></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
