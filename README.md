@@ -11,7 +11,7 @@ style.css
 app.js
 .nojekyll
 assets/
-  modele_nakobo.jpg     affiche modèle (1024 × 1536 px, JPEG allégé)
+  modele_nakobo.jpg     affiche modèle corrigée « NAKOBO » (1024 × 1536 px, JPEG allégé)
   nakobo-logo.png       logo d'en-tête de la page
   apercu-nakobo.jpg     image d'aperçu du lien (1200 × 630 px)
 outils/
