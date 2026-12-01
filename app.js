@@ -7,9 +7,19 @@
   // =====================================================================
   const DEFAULT_EVENT = 'nakobo';
 
+  // Compteur de visites GoatCounter (sans cookie, respectueux de la vie privée).
+  // Créer un compte gratuit sur https://www.goatcounter.com puis écrire ici le
+  // « code » choisi (ex. 'nakobo' donne https://nakobo.goatcounter.com).
+  // Laisser vide pour ne rien charger.
+  const GOATCOUNTER_CODE = '';
+
+  // Réduction automatique des très grandes photos (en pixels)
+  const PHOTO_MIN_SIDE_MAX = 1600;  // plus petit côté
+  const PHOTO_MAX_SIDE_MAX = 4000;  // plus grand côté
+
   const EVENTS = {
     nakobo: {
-      template: 'assets/modele_nakobo.png',
+      template: 'assets/modele_nakobo.jpg',
       hero: 'assets/nakobo-logo.png',
       W: 1024, H: 1536,                          // dimensions de l'affiche
       photo: { x: 285, y: 547, r: 192 },         // cercle de la photo
@@ -60,6 +70,46 @@
   const BLEED = 8; // la photo passe légèrement sous le cadre, qui est ensuite redessiné
 
   const $ = id => document.getElementById(id);
+
+  // ---------- Statistiques de visite (facultatif) ----------
+  function initAnalytics() {
+    if (!GOATCOUNTER_CODE) return;
+    const s = document.createElement('script');
+    s.async = true;
+    s.dataset.goatcounter = `https://${GOATCOUNTER_CODE}.goatcounter.com/count`;
+    s.src = 'https://gc.zgo.at/count.js';
+    document.head.appendChild(s);
+    const note = document.querySelector('.privacy-note');
+    if (note) note.textContent += ' Seuls le nombre de visites et de téléchargements sont comptés, sans cookie et sans lien avec vos photos.';
+  }
+  function track(name) {
+    try {
+      if (GOATCOUNTER_CODE && window.goatcounter && window.goatcounter.count) {
+        window.goatcounter.count({ path: name, title: name, event: true });
+      }
+    } catch (e) { /* sans effet sur l'application */ }
+  }
+  initAnalytics();
+
+  // ---------- Réduction des grandes photos ----------
+  function shrinkIfNeeded(img) {
+    try {
+      const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      const s = Math.min(1, PHOTO_MIN_SIDE_MAX / Math.min(w, h), PHOTO_MAX_SIDE_MAX / Math.max(w, h));
+      if (s >= 1) return { source: img, shrunk: false };
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w * s));
+      c.height = Math.max(1, Math.round(h * s));
+      const cx = c.getContext('2d');
+      cx.imageSmoothingEnabled = true;
+      cx.imageSmoothingQuality = 'high';
+      cx.drawImage(img, 0, 0, c.width, c.height);
+      return { source: c, shrunk: true };
+    } catch (err) {
+      console.warn('Réduction de la photo impossible, image conservée telle quelle :', err);
+      return { source: img, shrunk: false };
+    }
+  }
   const canvas = $('posterCanvas');
   const ctx = canvas.getContext('2d');
   const photoInput = $('photoInput');
@@ -207,14 +257,18 @@
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      photo = img;
+      const r = shrinkIfNeeded(img);
+      photo = r.source;
       zoom = 1; panX = 0; panY = 0;
       zoomInput.value = 100;
       zoomValue.value = '100 %';
       fileName.textContent = file.name;
       emptyState.classList.add('hidden');
       downloadBtn.disabled = false;
-      status.textContent = 'Photo importée. Déplacez-la dans le cercle pour ajuster le cadrage.';
+      status.textContent = r.shrunk
+        ? 'Photo importée et optimisée. Déplacez-la dans le cercle pour ajuster le cadrage.'
+        : 'Photo importée. Déplacez-la dans le cercle pour ajuster le cadrage.';
+      track('photo-importee');
       draw();
       URL.revokeObjectURL(url);
     };
@@ -357,8 +411,10 @@
   }
 
   async function deliver(blob, filename, mime) {
+    const evt = 'affiche-' + (mime === 'image/jpeg' ? 'jpg' : 'png');
     if (!isMobile) {
       classicDownload(blob, filename);
+      track(evt);
       return;
     }
     try {
@@ -366,6 +422,7 @@
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], title: 'Mon affiche' });
         status.textContent = 'Affiche partagée ou enregistrée.';
+        track(evt);
         return;
       }
     } catch (err) {
@@ -373,6 +430,7 @@
       console.warn('Partage indisponible, passage à la fenêtre image :', err);
     }
     showResult(blob, filename);
+    track(evt);
   }
 
   downloadBtn.addEventListener('click', () => {
